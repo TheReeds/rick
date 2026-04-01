@@ -1,0 +1,1064 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Taller 1 — UPeU · DTI</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --wine:    #7B1D2E;
+      --wine2:   #A0243A;
+      --dark:    #0F172A;
+      --dark2:   #1E293B;
+      --slate:   #334155;
+      --sky:     #0C4A6E;
+      --teal:    #0F4C4C;
+      --amber:   #78350F;
+      --white:   #FFFFFF;
+      --off:     #F8FAFC;
+      --muted:   #64748B;
+      --border:  #E2E8F0;
+      --text:    #0F172A;
+    }
+
+    html, body { height: 100%; overflow: hidden; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif; }
+
+    /* ════════ DECK WRAPPER ════════ */
+    #deck {
+      width: 100vw;
+      height: 100vh;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* ════════ SLIDES ════════ */
+    .slide {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 4rem 6rem 5.5rem;
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity .45s ease, transform .45s ease;
+      pointer-events: none;
+      overflow-y: auto;
+    }
+
+    .slide.active {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: all;
+      z-index: 10;
+    }
+
+    .slide-inner {
+      max-width: 920px;
+      width: 100%;
+    }
+
+    /* ════════ SLIDE THEMES ════════ */
+    .theme-cover  { background: linear-gradient(135deg, #0F172A 0%, #1E293B 50%, #7B1D2E 100%); }
+    .theme-dark   { background: linear-gradient(135deg, #1E293B 0%, #0F172A 100%); }
+    .theme-wine   { background: linear-gradient(135deg, #7B1D2E 0%, #A0243A 100%); }
+    .theme-sky    { background: linear-gradient(135deg, #0C4A6E 0%, #0369A1 100%); }
+    .theme-teal   { background: linear-gradient(135deg, #0F4C4C 0%, #0D9488 100%); }
+    .theme-amber  { background: linear-gradient(135deg, #78350F 0%, #B45309 100%); }
+    .theme-light  { background: var(--off); }
+    .theme-white  { background: var(--white); }
+
+    /* ════════ TYPOGRAPHY ════════ */
+    .label {
+      font-size: 0.65rem;
+      font-weight: 800;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      margin-bottom: 0.6rem;
+    }
+    .label-light { color: rgba(255,255,255,.55); }
+    .label-dark  { color: var(--wine); }
+
+    h1 {
+      font-size: clamp(2rem, 4vw, 3.2rem);
+      font-weight: 800;
+      line-height: 1.1;
+      letter-spacing: -0.03em;
+    }
+    h2 {
+      font-size: clamp(1.3rem, 2.5vw, 1.9rem);
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      margin-bottom: 1.3rem;
+    }
+    h3 { font-size: 0.9rem; font-weight: 700; margin-bottom: 0.25rem; }
+
+    .text-white  { color: #fff; }
+    .text-white70 { color: rgba(255,255,255,.7); }
+    .text-white50 { color: rgba(255,255,255,.5); }
+    .text-dark   { color: var(--text); }
+    .text-muted  { color: var(--muted); }
+
+    p { font-size: 0.88rem; line-height: 1.75; }
+
+    /* ════════ DIVIDER ════════ */
+    .divider       { width: 2.5rem; height: 3px; border-radius: 2px; margin: 0.9rem 0 1.5rem; }
+    .divider-white { background: rgba(255,255,255,.4); }
+    .divider-wine  { background: var(--wine); }
+
+    /* ════════ QUOTE ════════ */
+    .quote {
+      border-left: 3px solid rgba(255,255,255,.35);
+      padding: 0.85rem 1.2rem;
+      background: rgba(255,255,255,.08);
+      border-radius: 0 8px 8px 0;
+      margin-bottom: 0.9rem;
+      backdrop-filter: blur(4px);
+    }
+    .quote-dark {
+      border-left: 3px solid var(--wine);
+      background: #fdf2f4;
+      border-radius: 0 8px 8px 0;
+      padding: 0.85rem 1.2rem;
+      margin-bottom: 0.9rem;
+    }
+    .qlabel {
+      font-size: 0.62rem;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      margin-bottom: 0.3rem;
+    }
+    .qlabel-light { color: rgba(255,255,255,.55); }
+    .qlabel-wine  { color: var(--wine); }
+    .quote p { font-size: 0.875rem; font-style: italic; }
+
+    /* ════════ CARDS ════════ */
+    .cards { display: grid; gap: 0.85rem; }
+    .cards-2 { grid-template-columns: 1fr 1fr; }
+    .cards-3 { grid-template-columns: 1fr 1fr 1fr; }
+
+    .card {
+      border-radius: 10px;
+      padding: 1.15rem 1.3rem;
+    }
+    .card-glass {
+      background: rgba(255,255,255,.1);
+      border: 1px solid rgba(255,255,255,.15);
+      backdrop-filter: blur(8px);
+    }
+    .card-white {
+      background: #fff;
+      border: 1px solid var(--border);
+      box-shadow: 0 1px 4px rgba(0,0,0,.06);
+    }
+    .card-tinted {
+      background: #fdf2f4;
+      border: 1px solid #f5c9d0;
+    }
+    .clabel {
+      font-size: 0.62rem;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      margin-bottom: 0.4rem;
+    }
+    .clabel-light { color: rgba(255,255,255,.6); }
+    .clabel-wine  { color: var(--wine); }
+
+    /* ════════ SPLIT ════════ */
+    .split { display: grid; gap: 2.5rem; align-items: center; }
+    .s6040 { grid-template-columns: 3fr 2fr; }
+    .s5050 { grid-template-columns: 1fr 1fr; }
+
+    /* ════════ IMAGE BOX ════════ */
+    .imgbox { display: flex; justify-content: center; align-items: center; }
+    .imgbox img { max-width: 100%; max-height: 250px; object-fit: contain; border-radius: 8px; }
+    .imgbox img.logo { max-height: 120px; }
+    .img-shadow img { box-shadow: 0 8px 32px rgba(0,0,0,.35); }
+
+    /* ════════ ZOOMABLE IMAGES ════════ */
+    .zoomable {
+      cursor: zoom-in;
+      transition: transform .2s, box-shadow .2s;
+    }
+    .zoomable:hover { transform: scale(1.03); box-shadow: 0 12px 40px rgba(0,0,0,.5) !important; }
+
+    /* ── Lightbox overlay ── */
+    #lightbox {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 2000;
+      background: rgba(0,0,0,.88);
+      backdrop-filter: blur(6px);
+      align-items: center;
+      justify-content: center;
+      animation: lbIn .2s ease;
+    }
+    #lightbox.open { display: flex; }
+    @keyframes lbIn { from { opacity:0; } to { opacity:1; } }
+
+    #lightbox img {
+      max-width: 90vw;
+      max-height: 88vh;
+      object-fit: contain;
+      border-radius: 10px;
+      box-shadow: 0 24px 80px rgba(0,0,0,.7);
+      animation: lbZoom .25s ease;
+    }
+    @keyframes lbZoom { from { transform: scale(.88); } to { transform: scale(1); } }
+
+    #lb-close {
+      position: fixed;
+      top: 1.2rem;
+      right: 1.5rem;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: rgba(255,255,255,.12);
+      border: 1.5px solid rgba(255,255,255,.25);
+      color: white;
+      font-size: 1.1rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background .2s;
+      z-index: 2001;
+    }
+    #lb-close:hover { background: rgba(255,255,255,.25); }
+
+    /* ════════ NUMBERED LIST ════════ */
+    .nlist { display: flex; flex-direction: column; }
+    .nitem {
+      display: flex;
+      gap: 1rem;
+      padding: 0.65rem 0;
+      border-bottom: 1px solid rgba(255,255,255,.1);
+      align-items: flex-start;
+    }
+    .nitem-dark { border-bottom-color: var(--border); }
+    .nitem .n {
+      font-size: 0.68rem;
+      font-weight: 800;
+      min-width: 1.6rem;
+      padding-top: 0.05rem;
+    }
+    .n-light { color: rgba(255,255,255,.45); }
+    .n-wine  { color: var(--wine); }
+    .nitem h3 { font-size: 0.87rem; margin-bottom: 0.15rem; }
+
+    /* ════════ BULLET LIST ════════ */
+    .blist { list-style: none; }
+    .blist li {
+      display: flex;
+      gap: 0.7rem;
+      padding: 0.45rem 0;
+      border-bottom: 1px solid rgba(255,255,255,.08);
+      font-size: 0.86rem;
+      line-height: 1.65;
+    }
+    .blist li::before { content: '—'; font-weight: 700; flex-shrink: 0; }
+    .blist-light li { color: rgba(255,255,255,.75); }
+    .blist-light li::before { color: rgba(255,255,255,.35); }
+    .blist-dark li  { color: var(--muted); border-bottom-color: var(--border); }
+    .blist-dark li::before { color: var(--wine); }
+
+    /* ════════ HIERARCHY ════════ */
+    .hier { display: flex; flex-direction: column; gap: 0.55rem; }
+    .hlv { border-left: 3px solid rgba(255,255,255,.2); padding: 0.5rem 1rem; }
+    .hlv.s { border-color: #FB923C; }
+    .hlv.t { border-color: #34D399; }
+    .hlv.o { border-color: #60A5FA; }
+    .hlabel {
+      font-size: 0.62rem;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: 0.25rem;
+    }
+    .hlv.s .hlabel { color: #FB923C; }
+    .hlv.t .hlabel { color: #34D399; }
+    .hlv.o .hlabel { color: #60A5FA; }
+    .hlv ul { list-style: none; font-size: 0.82rem; }
+    .hlv ul li { padding: 0.08rem 0; }
+
+    /* ════════ TABLES ════════ */
+    .dtable { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+    .dtable th { background: rgba(255,255,255,.15); color: white; padding: 0.6rem 0.9rem; text-align: left; font-weight: 700; font-size: 0.75rem; letter-spacing: 0.05em; }
+    .dtable td { padding: 0.6rem 0.9rem; border-bottom: 1px solid rgba(255,255,255,.08); color: rgba(255,255,255,.75); vertical-align: top; }
+    .dtable tr:nth-child(even) td { background: rgba(255,255,255,.05); }
+
+    .dtable-dark th { background: var(--wine); color: white; padding: 0.6rem 0.9rem; text-align: left; font-weight: 700; font-size: 0.75rem; }
+    .dtable-dark td { padding: 0.6rem 0.9rem; border-bottom: 1px solid var(--border); color: var(--muted); vertical-align: top; }
+    .dtable-dark tr:nth-child(even) td { background: var(--off); }
+
+    .htable { width: 100%; border-collapse: collapse; }
+    .htable th { background: rgba(255,255,255,.15); color: rgba(255,255,255,.9); padding: 0.65rem 0.9rem; text-align: left; font-size: 0.75rem; font-weight: 700; }
+    .htable td { padding: 0.7rem 0.9rem; border-bottom: 1px solid rgba(255,255,255,.08); font-size: 0.84rem; vertical-align: top; }
+    .htable td:first-child { font-weight: 700; color: #FCA5A5; white-space: nowrap; width: 10rem; }
+    .htable td:last-child { color: rgba(255,255,255,.7); }
+
+    /* ════════ TEAM TABLE ════════ */
+    .ttable { width: 100%; border-top: 2px solid rgba(255,255,255,.25); }
+    .ttable td { padding: 0.6rem 0.5rem; font-size: 0.9rem; color: rgba(255,255,255,.7); border-bottom: 1px solid rgba(255,255,255,.08); }
+    .ttable td.idx { color: rgba(255,255,255,.35); font-weight: 700; width: 2rem; }
+
+    /* ════════ PILL BADGES ════════ */
+    .badge {
+      display: inline-block;
+      font-size: 0.6rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      background: rgba(255,255,255,.15);
+      color: rgba(255,255,255,.7);
+      margin-left: 0.4rem;
+      vertical-align: middle;
+    }
+
+    /* ════════ BOTTOM NAV BAR ════════ */
+    #nav-bar {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      height: 52px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1.25rem;
+      z-index: 1000;
+      background: rgba(15,23,42,.75);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid rgba(255,255,255,.08);
+    }
+
+    .nav-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(255,255,255,.25);
+      background: rgba(255,255,255,.08);
+      color: rgba(255,255,255,.85);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      transition: background .2s, border-color .2s, transform .15s;
+      user-select: none;
+    }
+    .nav-btn:hover { background: rgba(255,255,255,.18); border-color: rgba(255,255,255,.5); transform: scale(1.08); }
+    .nav-btn:active { transform: scale(0.95); }
+    .nav-btn:disabled { opacity: 0.3; cursor: default; transform: none; }
+
+    #slide-counter {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      color: rgba(255,255,255,.5);
+      min-width: 4rem;
+      text-align: center;
+    }
+
+    /* Dots row inside nav */
+    #dots-row {
+      display: flex;
+      gap: 5px;
+      align-items: center;
+    }
+    .dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: rgba(255,255,255,.2);
+      cursor: pointer;
+      transition: background .2s, transform .2s;
+    }
+    .dot.active { background: #FB7185; transform: scale(1.6); }
+
+    /* ════════ PROGRESS BAR ════════ */
+    #progress {
+      position: fixed;
+      top: 0; left: 0;
+      height: 3px;
+      background: linear-gradient(90deg, #FB7185, #F97316);
+      transition: width .35s;
+      z-index: 1000;
+      border-radius: 0 2px 2px 0;
+    }
+
+    /* ════════ RESPONSIVE ════════ */
+    @media (max-width: 768px) {
+      .slide { padding: 2rem 1.5rem 5rem; }
+      h1 { font-size: 1.7rem; }
+      h2 { font-size: 1.3rem; }
+      .cards-2, .cards-3, .s6040, .s5050 { grid-template-columns: 1fr; }
+      #dots-row { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<div id="progress"></div>
+
+<div id="deck">
+
+  <!-- ══════════════════════════════════
+       01 — PORTADA
+  ══════════════════════════════════════ -->
+  <section class="slide theme-cover active" id="s0">
+    <div class="slide-inner">
+      <div class="label label-light">Equipo Los Quien · 2025</div>
+      <h1 class="text-white" style="margin-bottom:.4rem;">Taller 1</h1>
+      <p class="text-white70" style="font-size:1.05rem; margin-bottom:2.2rem;">
+        Caracterización de la empresa en la cual vamos a realizar la aplicación
+      </p>
+      <div class="divider divider-white"></div>
+      <table class="ttable">
+        <tr><td class="idx">01</td><td>Jorge Luis Gutierrez Miranda</td></tr>
+        <tr><td class="idx">02</td><td>Alex Coila Jarita</td></tr>
+        <tr><td class="idx">03</td><td>Fabrizio Yerald Alfonso Sanchez Saravia</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════
+       02 — INSTRUCCIONES
+  ══════════════════════════════════════ -->
+  <section class="slide theme-dark" id="s1">
+    <div class="slide-inner">
+      <div class="label label-light">Instrucciones & Objetivo General</div>
+      <h2 class="text-white">Contexto del Taller</h2>
+      <ul class="blist blist-light" style="margin-bottom:1.8rem;">
+        <li>El trabajo aplicativo se realizará de forma incremental.</li>
+        <li>Cada equipo deberá buscar una organización (estatal o privada) para desarrollar los temas del curso.</li>
+        <li>Profundizar las partes teóricas a través del aprendizaje autónomo, con referencia a los materiales del B-Learning.</li>
+      </ul>
+      <div class="quote">
+        <div class="qlabel qlabel-light">Objetivo General</div>
+        <p class="text-white70">Caracterizar la empresa sujeta a estudio y su área de TI.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════
+       03 — OBJ 1 & 2
+  ══════════════════════════════════════ -->
+  <section class="slide theme-wine" id="s2">
+    <div class="slide-inner">
+      <div class="label label-light">Objetivos 1 & 2</div>
+      <h2 class="text-white">Identificación de la Empresa</h2>
+      <div class="cards cards-2">
+        <div class="card card-glass">
+          <div class="clabel clabel-light">Obj. 1 — Razón Social</div>
+          <h3 class="text-white">Universidad Peruana Unión</h3>
+          <p class="text-white70">RUC: 20138122256</p>
+        </div>
+        <div class="card card-glass">
+          <div class="clabel clabel-light">Obj. 2 — Rubro</div>
+          <h3 class="text-white">Educación Superior Universitaria</h3>
+          <p class="text-white70">Institución de la Iglesia Adventista del Séptimo Día. Campus en Lima, Juliaca y Tarapoto.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════
+       04 — MODELO GESTIÓN ESTRATÉGICA
+  ══════════════════════════════════════ -->
+  <section class="slide theme-sky" id="s3">
+    <div class="slide-inner">
+      <div class="label label-light">Objetivo 3 — Objetivos Estratégicos</div>
+      <h2 class="text-white">Modelo de Gestión Estratégica</h2>
+      <p class="text-white70" style="margin-bottom:1.2rem;">
+        Fuente: PEI 2025–2026 <em>"¡I Will Go 2.0!"</em>. El modelo fluye desde los Propósitos Institucionales
+        (Misión, Visión, Valores) hacia Mapas Estratégicos, Iniciativas y Planes Operativos Anuales (POA),
+        con indicadores y auditoría continua.
+      </p>
+      <div class="imgbox img-shadow">
+        <img src="imagenes/page03_img01.png" alt="Modelo de Gestión Estratégica UPeU">
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════
+       05 — HITOS FUNDAMENTALES
+  ══════════════════════════════════════ -->
+  <section class="slide theme-dark" id="s4">
+    <div class="slide-inner">
+      <div class="label label-light">Objetivo 3 — Hitos Fundamentales</div>
+      <h2 class="text-white">3 Pilares Institucionales 2025–2026</h2>
+      <div class="split s6040" style="align-items:flex-start;">
+        <table class="htable">
+          <thead><tr><th>Hito</th><th>Enfoque Estratégico</th></tr></thead>
+          <tbody>
+            <tr>
+              <td>1. Más Excelencia</td>
+              <td>Sostenibilidad institucional y referente de excelencia académica nacional e internacional.</td>
+            </tr>
+            <tr>
+              <td>2. Más Misión</td>
+              <td>Fortalecer la misión formadora y responsabilidad social ante nuevas demandas tecnológicas y culturales.</td>
+            </tr>
+            <tr>
+              <td>3. Más Oportunidades de Salvación</td>
+              <td>Mantener el propósito espiritual alineado a los valores confesionales de la institución.</td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="imgbox img-shadow">
+          <img src="imagenes/page04_img01.png" alt="Extracto PEI 2025-2026">
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════
+       06 — EJES Y OEI
+  ══════════════════════════════════════ -->
+  <section class="slide theme-teal" id="s5">
+    <div class="slide-inner">
+      <div class="label label-light">Objetivo 3 — Ejes Estratégicos</div>
+      <h2 class="text-white">5 Ejes de Desarrollo (OEI)</h2>
+      <div class="nlist">
+        <div class="nitem">
+          <span class="n n-light">OEI 1</span>
+          <div>
+            <h3 class="text-white">Desarrollo Espiritual</h3>
+            <p class="text-white70">Promover la restauración de la imagen de Dios a través del estudio de la Biblia, la oración y el servicio misionero.</p>
+          </div>
+        </div>
+        <div class="nitem">
+          <span class="n n-light">OEI 2</span>
+          <div>
+            <h3 class="text-white">Formación Integral</h3>
+            <p class="text-white70">Formar profesionales íntegros, competentes y especializados, basados en principios cristianos.</p>
+          </div>
+        </div>
+        <div class="nitem">
+          <span class="n n-light">OEI 3</span>
+          <div>
+            <h3 class="text-white">Investigación, Desarrollo e Innovación (I+D+i)</h3>
+            <p class="text-white70">Contribuir a la producción científica y tecnológica en todas las áreas, en la Iglesia y la sociedad.</p>
+          </div>
+        </div>
+        <div class="nitem">
+          <span class="n n-light">OEI 4</span>
+          <div>
+            <h3 class="text-white">Vinculación con el Medio</h3>
+            <p class="text-white70">Contribuir con el desarrollo sostenible, vinculándose activamente con el entorno y la comunidad.</p>
+          </div>
+        </div>
+        <div class="nitem" style="border:none;">
+          <span class="n n-light">OEI 5</span>
+          <div>
+            <h3 class="text-white">Gestión</h3>
+            <p class="text-white70">Fortalecer la generación de valor distintivo a través de la gestión administrativa.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════
+       07 — VISIÓN Y MISIÓN UPEU
+  ══════════════════════════════════════ -->
+  <section class="slide theme-wine" id="s6">
+    <div class="slide-inner">
+      <div class="split s6040">
+        <div>
+          <div class="label label-light">Objetivo 4 — Visión y Misión</div>
+          <h2 class="text-white">Propósito Institucional UPeU</h2>
+          <div class="quote">
+            <div class="qlabel qlabel-light">Misión</div>
+            <p class="text-white70">"Somos una comunidad universitaria de la Iglesia Adventista del Séptimo Día que modela personas a fin de que sean íntegras, misioneras e innovadoras basados en la cosmovisión bíblica-cristiana para servir a Dios y a la humanidad."</p>
+          </div>
+          <div class="quote">
+            <div class="qlabel qlabel-light">Visión</div>
+            <p class="text-white70">"Ser referente en el mundo por el modelamiento de profesionales íntegros, misioneros e innovadores con un estilo de vida saludable."</p>
+          </div>
+        </div>
+        <div class="imgbox">
+          <img src="imagenes/page06_img01.png" alt="Logo UPeU" class="logo">
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════
+       08 — DENOMINACIÓN DTI
+  ══════════════════════════════════════ -->
+  <section class="slide theme-dark" id="s7">
+    <div class="slide-inner">
+      <div class="label label-light">Objetivo 5 — Denominación del Área TI</div>
+      <h2 class="text-white">Dirección de Tecnologías de la Información</h2>
+      <div class="divider divider-white"></div>
+      <div class="cards cards-3">
+        <div class="card card-glass">
+          <div class="clabel clabel-light">Nombre Oficial</div>
+          <h3 class="text-white">DTI</h3>
+          <p class="text-white70">Dirección de Tecnologías de la Información de alcance corporativo.</p>
+        </div>
+        <div class="card card-glass">
+          <div class="clabel clabel-light">Cobertura</div>
+          <h3 class="text-white">3 Campus</h3>
+          <p class="text-white70">Integra, centraliza y estandariza servicios en <strong style="color:#fff;">Lima, Juliaca y Tarapoto</strong>.</p>
+        </div>
+        <div class="card card-glass">
+          <div class="clabel clabel-light">Estado Actual</div>
+          <h3 class="text-white">Sede Lima</h3>
+          <p class="text-white70">Dirección Corporativa centralizada en Lima (con antecedentes previos en Juliaca).</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════
+       09 — ORGANIGRAMA
+  ══════════════════════════════════════ -->
+  <section class="slide theme-sky" id="s8">
+    <div class="slide-inner">
+      <div class="label label-light">Objetivo 6 — Ubicación en el Organigrama</div>
+      <h2 class="text-white">Posición de la DTI en la Estructura UPeU</h2>
+      <p class="text-white70" style="margin-bottom:1.1rem;">
+        La DTI depende jerárquicamente del <strong style="color:#fff;">Vicerrectorado Administrativo</strong>,
+        al mismo nivel que Infraestructura, Servicios Generales, Talento Humano y la Dirección Financiera.
+      </p>
+      <div class="imgbox img-shadow">
+        <img src="imagenes/page07_img01.png" alt="Organigrama UPeU">
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════
+       10 — ESTRUCTURA VERTICAL
+  ══════════════════════════════════════ -->
+  <section class="slide theme-dark" id="s9">
+    <div class="slide-inner">
+      <div class="label label-light">Objetivo 6 — Dependencia Jerárquica</div>
+      <h2 class="text-white">Estructura Vertical Institucional</h2>
+      <div class="hier">
+        <div class="hlv s">
+          <div class="hlabel">Nivel Estratégico</div>
+          <ul style="color:rgba(255,255,255,.65);">
+            <li>Asamblea Universitaria · Consejo Universitario</li>
+            <li>Rectorado · Vicerrectorados (incl. Vicerrectorado Administrativo)</li>
+          </ul>
+        </div>
+        <div class="hlv t">
+          <div class="hlabel">Nivel Táctico — Aquí está TI</div>
+          <ul style="color:rgba(255,255,255,.65);">
+            <li>Dirección de Tecnologías de la Información (DTI / DIGETI)</li>
+            <li>Dirección de Infraestructura · Servicios Generales · Talento Humano · Financiera</li>
+          </ul>
+        </div>
+        <div class="hlv o">
+          <div class="hlabel">Nivel Operativo</div>
+          <ul style="color:rgba(255,255,255,.65);">
+            <li>Áreas técnicas, coordinaciones y unidades internas de cada dirección</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════
+       11 — VISIÓN / MISIÓN DTI
+  ══════════════════════════════════════ -->
+  <section class="slide theme-wine" id="s10">
+    <div class="slide-inner">
+      <div class="split s6040">
+        <div>
+          <div class="label label-light">Objetivo 7 — Visión y Misión del Área TI</div>
+          <h2 class="text-white">Identidad Operativa DTI</h2>
+          <div class="quote">
+            <div class="qlabel qlabel-light">Misión DTI</div>
+            <p class="text-white70">"Implantar soluciones TIC's para la UPeU, con personal íntegro, con espíritu de servicio misionero e innovador a fin de restaurar la imagen de Dios en el ser humano."</p>
+          </div>
+          <div class="quote">
+            <div class="qlabel qlabel-light">Visión DTI</div>
+            <p class="text-white70">"Ser un departamento referente y sostenible, reconocido por su excelencia en el servicio misionero y de calidad educativa e innovadora de TIC's, en la iglesia y la sociedad."</p>
+          </div>
+        </div>
+        <div class="imgbox">
+          <img src="imagenes/page09_img01.png" alt="Logo DTI" class="logo">
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════
+       12 — EVALUACIÓN ESTRATÉGICA
+  ══════════════════════════════════════ -->
+  <section class="slide theme-teal" id="s11">
+    <div class="slide-inner">
+      <div class="label label-light">Objetivo 7 — Evaluación Estratégica</div>
+      <h2 class="text-white">Valor de la Identidad Operativa en Gobierno TI</h2>
+      <div class="cards cards-3">
+        <div class="card card-glass">
+          <div class="clabel clabel-light">Sentido de Pertenencia</div>
+          <p class="text-white70">El personal técnico comprende cómo cada tarea tecnológica contribuye directamente a "formar profesionales".</p>
+        </div>
+        <div class="card card-glass">
+          <div class="clabel clabel-light">Claridad de Prioridades</div>
+          <p class="text-white70">La "continuidad" e "integridad" establecen que la seguridad y disponibilidad están sobre cualquier otro requerimiento técnico.</p>
+        </div>
+        <div class="card card-glass">
+          <div class="clabel clabel-light">Madurez Organizacional</div>
+          <p class="text-white70">TI no es una "isla" sino un <strong style="color:#fff;">Socio Estratégico</strong> que cierra la brecha entre la estrategia de negocio y la ejecución técnica.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════
+       13 — OBJETIVOS TI
+  ══════════════════════════════════════ -->
+  <section class="slide theme-sky" id="s12">
+    <div class="slide-inner">
+      <div class="label label-light">Objetivo 8 — Objetivos Específicos del Área TI</div>
+      <h2 class="text-white">Objetivos Habilitadores de TI</h2>
+      <div class="nlist">
+        <div class="nitem">
+          <span class="n n-light">01</span>
+          <div>
+            <h3 class="text-white">Estandarización y Gobierno Corporativo <span class="badge">Eje 5</span></h3>
+            <p class="text-white70">Implementar COBIT para unificar procesos, políticas y servicios tecnológicos en las 3 sedes.</p>
+          </div>
+        </div>
+        <div class="nitem">
+          <span class="n n-light">02</span>
+          <div>
+            <h3 class="text-white">Continuidad del Servicio Académico Digital <span class="badge">Eje 2</span></h3>
+            <p class="text-white70">Disponibilidad &gt;99.5% en plataformas de aprendizaje y sistemas de matrícula.</p>
+          </div>
+        </div>
+        <div class="nitem">
+          <span class="n n-light">03</span>
+          <div>
+            <h3 class="text-white">Infraestructura para I+D+i <span class="badge">Eje 3</span></h3>
+            <p class="text-white70">Entornos de cómputo de alto rendimiento y datos seguros para proyectos de investigación.</p>
+          </div>
+        </div>
+        <div class="nitem">
+          <span class="n n-light">04</span>
+          <div>
+            <h3 class="text-white">Transformación Digital de la Misión <span class="badge">Eje 1</span></h3>
+            <p class="text-white70">Plataformas interactivas para el estudio bíblico y la difusión del servicio misionero.</p>
+          </div>
+        </div>
+        <div class="nitem" style="border:none;">
+          <span class="n n-light">05</span>
+          <div>
+            <h3 class="text-white">Optimización del ERP Universitario <span class="badge">Eje 5</span></h3>
+            <p class="text-white70">Automatizar flujos del software de gestión para reducir tiempos de respuesta administrativos.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════
+       14 — ESTRUCTURA ORGANIZACIONAL DTI
+  ══════════════════════════════════════ -->
+  <section class="slide theme-dark" id="s13">
+    <div class="slide-inner">
+      <div class="label label-light">Objetivo 9 — Estructura Organizacional</div>
+      <h2 class="text-white">DIGETI — Organigrama DTI (Juliaca)</h2>
+      <div class="split s6040" style="align-items:flex-start;">
+        <div class="hier">
+          <div class="hlv s">
+            <div class="hlabel">Estratégico</div>
+            <ul style="color:rgba(255,255,255,.65);"><li>DTI — Dirección de Tecnologías de Información</li></ul>
+          </div>
+          <div class="hlv t">
+            <div class="hlabel">Táctico</div>
+            <ul style="color:rgba(255,255,255,.65);">
+              <li>STI — Servicios de Tecnologías de Información</li>
+              <li>Área de Proyectos de Desarrollo</li>
+              <li>Área de Inteligencia Artificial</li>
+              <li>Área de Seguridad (Lima)</li>
+              <li>Centro de Datos Centralizado (Lima)</li>
+            </ul>
+          </div>
+          <div class="hlv o">
+            <div class="hlabel">Operativo</div>
+            <ul style="color:rgba(255,255,255,.65);">
+              <li>Mesa de Ayuda · Soporte Tecnológico · Redes</li>
+              <li>Labs · Centro de Datos Juliaca</li>
+              <li>Programadores · Mantainers · Proyectos Misionales</li>
+              <li>Aplicaciones de la Universidad</li>
+            </ul>
+          </div>
+        </div>
+        <div class="imgbox img-shadow">
+          <img src="imagenes/page15_img01.png" alt="Organigrama DTI Juliaca">
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════
+       15 — CAP FUNCIONES
+  ══════════════════════════════════════ -->
+  <section class="slide theme-wine" id="s14">
+    <div class="slide-inner">
+      <div class="label label-light">Objetivo 10 — Funciones (CAP)</div>
+      <h2 class="text-white">Despliegue Funcional Estructural</h2>
+      <table class="dtable">
+        <thead>
+          <tr><th style="width:22%">Unidad</th><th style="width:18%">Perfil</th><th>Funciones Clave</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td style="color:#FCA5A5;font-weight:700;">Dirección Corporativa TI (Lima)</td>
+            <td>Estratégico / Gerencial</td>
+            <td>Alinear POT con OEI; gestionar presupuesto corporativo; definir políticas de ciberseguridad y estándares.</td>
+          </tr>
+          <tr>
+            <td style="color:#FCA5A5;font-weight:700;">Infraestructura y Telecomunicaciones</td>
+            <td>Ingeniería / Redes</td>
+            <td>Administrar red y Wi-Fi por piso; mantener hardware crítico; asegurar continuidad (redundancia y backups).</td>
+          </tr>
+          <tr>
+            <td style="color:#FCA5A5;font-weight:700;">Soporte Técnico / Helpdesk</td>
+            <td>Operativo / Servicio</td>
+            <td>Soporte Nivel 1 y 2; mantenimiento de hologramas y pantallas interactivas; labs y proyectores.</td>
+          </tr>
+          <tr>
+            <td style="color:#FCA5A5;font-weight:700;">Sistemas de Información e Innovación</td>
+            <td>Desarrollo / Software</td>
+            <td>Administrar ERP; implementar proyectos de modernización (asistencia por cámaras); optimizar e-learning.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════
+       16 — PRACTICANTES
+  ══════════════════════════════════════ -->
+  <section class="slide theme-amber" id="s15">
+    <div class="slide-inner">
+      <div class="label label-light">Objetivo 11 — Puestos sin CAP</div>
+      <h2 class="text-white">Practicantes Pre-profesionales y Profesionales</h2>
+      <div class="cards cards-2" style="margin-bottom:.9rem;">
+        <div class="card card-glass">
+          <div class="clabel clabel-light">Pre-profesionales · desde 7mo ciclo</div>
+          <ul class="blist blist-light">
+            <li>Soporte técnico Nivel 1 (Helpdesk)</li>
+            <li>Mantenimiento de equipos, proyectores y red básica</li>
+            <li>Actualización de inventarios y formateo de equipos</li>
+            <li>Asistencia en despliegues tecnológicos</li>
+          </ul>
+          <p class="text-white50" style="margin-top:.7rem;font-size:.78rem;">Subvención ≤ RMV (30 h/sem) + seguro FOLA + media subvención semestral.</p>
+        </div>
+        <div class="card card-glass">
+          <div class="clabel clabel-light">Profesionales · egresados recientes</div>
+          <ul class="blist blist-light">
+            <li>Soporte especializado Nivel 2</li>
+            <li>Gestión y coordinación de proyectos tecnológicos</li>
+            <li>Configuración y administración de redes</li>
+            <li>Apoyo en laboratorios de alto rendimiento</li>
+          </ul>
+          <p class="text-white50" style="margin-top:.7rem;font-size:.78rem;">Subvención ≥ RMV (48 h/sem) + cobertura de salud + beneficios formativos.</p>
+        </div>
+      </div>
+      <p class="text-white70" style="font-size:.8rem;">Regulados bajo la <strong style="color:#fff;">Ley de Modalidades Formativas Laborales</strong> vigente en Perú.</p>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════
+       17 — 5 NECESIDADES TI
+  ══════════════════════════════════════ -->
+  <section class="slide theme-teal" id="s16">
+    <div class="slide-inner">
+      <div class="label label-light">Objetivo 12 — 5 Necesidades TI · Gobierno de TI</div>
+      <h2 class="text-white">Capacidades Habilitadoras Requeridas</h2>
+      <div class="nlist">
+        <div class="nitem">
+          <span class="n n-light">01</span>
+          <div>
+            <h3 class="text-white">Estandarización y Gobernanza Corporativa (COBIT) <span class="badge">Eje 5</span></h3>
+            <p class="text-white70">Unificar políticas, mesas de ayuda y procesos técnicos en las 3 sedes.</p>
+          </div>
+        </div>
+        <div class="nitem">
+          <span class="n n-light">02</span>
+          <div>
+            <h3 class="text-white">Alta Disponibilidad para el Modelo Pedagógico <span class="badge">Eje 2</span></h3>
+            <p class="text-white70">Servidores redundantes, ancho de banda y cloud que garanticen 99.9% de operatividad.</p>
+          </div>
+        </div>
+        <div class="nitem">
+          <span class="n n-light">03</span>
+          <div>
+            <h3 class="text-white">Entornos Seguros para I+D+i <span class="badge">Eje 3</span></h3>
+            <p class="text-white70">Cómputo escalable y bases de datos especializadas para simulaciones e investigación.</p>
+          </div>
+        </div>
+        <div class="nitem">
+          <span class="n n-light">04</span>
+          <div>
+            <h3 class="text-white">Ecosistema Digital Misionero <span class="badge">Ejes 1 & 4</span></h3>
+            <p class="text-white70">Apps móviles y plataformas web para difusión espiritual, estudio bíblico y responsabilidad social.</p>
+          </div>
+        </div>
+        <div class="nitem" style="border:none;">
+          <span class="n n-light">05</span>
+          <div>
+            <h3 class="text-white">Ciberseguridad e Integridad del ERP <span class="badge">Eje 5</span></h3>
+            <p class="text-white70">Políticas de seguridad, protección de datos personales y auditoría continua sobre sistemas críticos.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════
+       18 — 4 CONTRIBUCIONES TI
+  ══════════════════════════════════════ -->
+  <section class="slide theme-cover" id="s17">
+    <div class="slide-inner">
+      <div class="label label-light">Objetivo 13 — Contribución del Área TI a los OEI</div>
+      <h2 class="text-white">4 Formas en que TI Genera Valor</h2>
+      <div class="cards cards-2">
+        <div class="card card-glass">
+          <div class="clabel clabel-light">01 — Innovación en la Enseñanza · Eje 2</div>
+          <h3 class="text-white">Tecnologías Inmersivas</h3>
+          <p class="text-white70">Hologramas y pantallas interactivas (Enfermería y Labs Redes/Sistemas) que transforman la pedagogía y elevan la calidad de formación.</p>
+        </div>
+        <div class="card card-glass">
+          <div class="clabel clabel-light">02 — Conectividad Ubicua · Ejes 2 & 5</div>
+          <h3 class="text-white">Wi-Fi de Alta Capacidad</h3>
+          <p class="text-white70">Puntos Wi-Fi por piso en pabellones que garantizan acceso ininterrumpido al ERP, aulas virtuales y bibliotecas digitales.</p>
+        </div>
+        <div class="card card-glass">
+          <div class="clabel clabel-light">03 — Soporte a la Investigación · Eje 3</div>
+          <h3 class="text-white">Laboratorios de Alto Rendimiento</h3>
+          <p class="text-white70">Computadoras de testeo que habilitan experimentos y virtualizaciones sin comprometer la red de producción.</p>
+        </div>
+        <div class="card card-glass">
+          <div class="clabel clabel-light">04 — Automatización Administrativa · Eje 5</div>
+          <h3 class="text-white">Reconocimiento Inteligente</h3>
+          <p class="text-white70">Control de asistencia por cámara (biometría facial / visión artificial) para reducir cargas administrativas y modernizar la gestión.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div><!-- #deck -->
+
+<!-- ════════ LIGHTBOX ════════ -->
+<div id="lightbox">
+  <button id="lb-close" title="Cerrar (Esc)">&#x2715;</button>
+  <img id="lb-img" src="" alt="">
+</div>
+
+<!-- ════════ BOTTOM NAV BAR ════════ -->
+<div id="nav-bar">
+  <button class="nav-btn" id="btn-prev" title="Anterior (←)">&#8592;</button>
+  <div id="dots-row"></div>
+  <span id="slide-counter">01 / 18</span>
+  <button class="nav-btn" id="btn-next" title="Siguiente (→)">&#8594;</button>
+</div>
+
+<script>
+  const slides  = Array.from(document.querySelectorAll('.slide'));
+  const dotsRow = document.getElementById('dots-row');
+  const counter = document.getElementById('slide-counter');
+  const bar     = document.getElementById('progress');
+  const btnPrev = document.getElementById('btn-prev');
+  const btnNext = document.getElementById('btn-next');
+  const N       = slides.length;
+  let cur = 0;
+
+  /* Build dots */
+  slides.forEach((_, i) => {
+    const d = document.createElement('div');
+    d.className = 'dot' + (i === 0 ? ' active' : '');
+    d.addEventListener('click', () => goTo(i));
+    dotsRow.appendChild(d);
+  });
+
+  function goTo(i) {
+    if (i < 0 || i >= N) return;
+    slides[cur].classList.remove('active');
+    cur = i;
+    slides[cur].classList.add('active');
+    /* scroll to top of slide in case it's long */
+    slides[cur].scrollTop = 0;
+    refresh();
+  }
+
+  function refresh() {
+    /* dots */
+    dotsRow.querySelectorAll('.dot').forEach((d, i) =>
+      d.classList.toggle('active', i === cur));
+    /* counter */
+    counter.textContent = String(cur + 1).padStart(2,'0') + ' / ' + String(N).padStart(2,'0');
+    /* progress */
+    bar.style.width = ((cur + 1) / N * 100) + '%';
+    /* buttons */
+    btnPrev.disabled = cur === 0;
+    btnNext.disabled = cur === N - 1;
+  }
+
+  btnPrev.addEventListener('click', () => goTo(cur - 1));
+  btnNext.addEventListener('click', () => goTo(cur + 1));
+
+  /* Keyboard */
+  document.addEventListener('keydown', e => {
+    const map = {
+      ArrowRight: 1, ArrowDown: 1, ' ': 1, PageDown: 1,
+      ArrowLeft: -1, ArrowUp: -1, PageUp: -1
+    };
+    if (map[e.key] !== undefined) { e.preventDefault(); goTo(cur + map[e.key]); }
+    if (e.key === 'Home') { e.preventDefault(); goTo(0); }
+    if (e.key === 'End')  { e.preventDefault(); goTo(N - 1); }
+  });
+
+  /* Touch swipe */
+  let tx = 0, ty = 0;
+  document.addEventListener('touchstart', e => { tx = e.touches[0].clientX; ty = e.touches[0].clientY; }, { passive: true });
+  document.addEventListener('touchend', e => {
+    const dx = e.changedTouches[0].clientX - tx;
+    const dy = e.changedTouches[0].clientY - ty;
+    if (Math.abs(dy) > Math.abs(dx) && Math.abs(dy) > 50) {
+      goTo(cur + (dy < 0 ? 1 : -1));
+    }
+  });
+
+  refresh();
+
+  /* ════════ LIGHTBOX ════════ */
+  const lb     = document.getElementById('lightbox');
+  const lbImg  = document.getElementById('lb-img');
+  const lbClose = document.getElementById('lb-close');
+
+  /* Mark all imgbox images as zoomable */
+  document.querySelectorAll('.imgbox img').forEach(img => {
+    img.classList.add('zoomable');
+    img.addEventListener('click', e => {
+      e.stopPropagation();
+      lbImg.src = img.src;
+      lbImg.alt = img.alt;
+      lb.classList.add('open');
+    });
+  });
+
+  function closeLb() { lb.classList.remove('open'); lbImg.src = ''; }
+  lbClose.addEventListener('click', closeLb);
+  lb.addEventListener('click', e => { if (e.target === lb) closeLb(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && lb.classList.contains('open')) closeLb(); });
+</script>
+</body>
+</html>
